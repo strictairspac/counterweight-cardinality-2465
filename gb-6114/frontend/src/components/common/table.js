@@ -10,5 +10,11 @@ export function table(headings, rows, label) {
 
 export function resultTable(records) {
   const keys = [...new Set(records.flatMap(Object.keys))];
-  return table(keys, records.map(record => keys.map(key => record[key])), "业务结果明细");
+  const bandKeys = new Set(["重量档", "槽宽档"]);
+  const displayValue = (key, value) => {
+    if (Array.isArray(value)) return value.length ? value.join("、") : "不限";
+    if ((value === null || value === undefined || value === "") && bandKeys.has(key)) return "不限";
+    return value;
+  };
+  return table(keys, records.map(record => keys.map(key => displayValue(key, record[key]))), "业务结果明细");
 }
